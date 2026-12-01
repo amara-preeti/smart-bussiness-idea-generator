@@ -5,7 +5,9 @@
 
 // ─── STATE ────────────────────────────────────────────────────────────────────
 let ideaCount = 3;
-let savedIdeas = JSON.parse(localStorage.getItem("savedIdeas") || "[]");
+let savedIdeas = typeof localStorage !== "undefined"
+  ? JSON.parse(localStorage.getItem("savedIdeas") || "[]")
+  : [];
 
 // ─── LOCAL GENERATOR ─────────────────────────────────────────────────────────
 function generateLocalIdeas({ skills, budget, industry, audience, context, count }) {
@@ -199,7 +201,11 @@ function saveIdea(idx) {
     return;
   }
 
-  const entry = { ...idea, savedAt: new Date().toISOString() };
+  const entry = {
+    ...idea,
+    id: idea.id || `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    savedAt: new Date().toISOString(),
+  };
   savedIdeas.unshift(entry);
   localStorage.setItem("savedIdeas", JSON.stringify(savedIdeas));
 
@@ -234,15 +240,30 @@ function copyAll() {
 }
 
 // ─── HISTORY ─────────────────────────────────────────────────────────────────
+function filterSavedIdeas(ideas, query) {
+  const normalizedQuery = String(query || "").trim().toLowerCase();
+  if (!normalizedQuery) return [...ideas];
+  return ideas.filter((idea) =>
+    `${idea.title || ""} ${idea.description || ""} ${idea.industry || ""}`
+      .toLowerCase()
+      .includes(normalizedQuery)
+  );
+}
+
+function removeSavedIdea(ideas, targetKey) {
+  return ideas.filter((idea, idx) => {
+    const key = idea.id != null ? String(idea.id) : String(idx);
+    return key !== String(targetKey);
+  });
+}
+
 function renderHistory() {
   const container = document.getElementById("history-container");
   const clearBtn = document.getElementById("clear-btn");
   const exportJsonBtn = document.getElementById("export-json-btn");
   const exportMarkdownBtn = document.getElementById("export-markdown-btn");
-  const query = document.getElementById("history-search")?.value.trim().toLowerCase() || "";
-  const visibleIdeas = savedIdeas.filter((idea) =>
-    `${idea.title} ${idea.description} ${idea.industry}`.toLowerCase().includes(query)
-  );
+  const query = document.getElementById("history-search")?.value || "";
+  const visibleIdeas = filterSavedIdeas(savedIdeas, query);
 
   if (savedIdeas.length === 0) {
     container.innerHTML = `<p class="empty-state">No ideas saved yet. Generate some above!</p>`;
@@ -256,17 +277,19 @@ function renderHistory() {
   exportJsonBtn?.classList.remove("hidden");
   exportMarkdownBtn?.classList.remove("hidden");
   container.innerHTML = visibleIdeas.length ? visibleIdeas
-    .map(
-      (idea) => `
+    .map((idea) => {
+      const sourceIndex = savedIdeas.indexOf(idea);
+      const itemKey = idea.id != null ? String(idea.id) : String(sourceIndex);
+      return `
       <div class="history-item">
         <div>
           <div class="history-item-title">${escHtml(idea.title)}</div>
           <div class="history-item-meta">${escHtml(idea.industry || "")} · ${escHtml(idea.difficulty || "")} · Saved ${new Date(idea.savedAt).toLocaleDateString()}</div>
         </div>
-        <button class="history-remove-btn" onclick="removeFromHistory(${idx})" title="Remove">✕</button>
+        <button class="history-remove-btn" onclick="removeFromHistory(${escHtml(JSON.stringify(itemKey))})" title="Remove">✕</button>
       </div>
-    `
-    ).join("") : `<p class="empty-state">No saved ideas match your search.</p>`;
+    `;
+    }).join("") : `<p class="empty-state">No saved ideas match your search.</p>`;
 }
 
 function exportHistory(format) {
@@ -280,9 +303,11 @@ function exportHistory(format) {
   URL.revokeObjectURL(link.href);
 }
 
-function removeFromHistory(idx) {
-  savedIdeas.splice(idx, 1);
-  localStorage.setItem("savedIdeas", JSON.stringify(savedIdeas));
+function removeFromHistory(targetKey) {
+  savedIdeas = removeSavedIdea(savedIdeas, targetKey);
+  if (typeof localStorage !== "undefined") {
+    localStorage.setItem("savedIdeas", JSON.stringify(savedIdeas));
+  }
   renderHistory();
 }
 
@@ -330,14 +355,25 @@ function escHtml(str) {
 }
 
 // Allow Enter key to trigger generate on text inputs
-document.querySelectorAll("input[type='text']").forEach((el) => {
-  el.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") generateIdeas();
+if (typeof document !== "undefined") {
+  document.querySelectorAll("input[type='text']").forEach((el) => {
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") generateIdeas();
+    });
   });
-});
 
-// ─── INIT ─────────────────────────────────────────────────────────────────────
-document.addEventListener("DOMContentLoaded", () => {
-  renderHistory();
-  document.getElementById("history-search")?.addEventListener("input", renderHistory);
-});
+  // ─── INIT ───────────────────────────────────────────────────────────────────
+  document.addEventListener("DOMContentLoaded", () => {
+    renderHistory();
+    document.getElementById("history-search")?.addEventListener("input", renderHistory);
+  });
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    generateLocalIdeas,
+    filterSavedIdeas,
+    removeSavedIdea,
+    escHtml,
+  };
+}
