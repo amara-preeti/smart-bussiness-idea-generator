@@ -524,6 +524,17 @@ function escHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
+function debounce(fn, waitMs = 150) {
+  let timerId = null;
+  return (...args) => {
+    if (timerId !== null) clearTimeout(timerId);
+    timerId = setTimeout(() => {
+      timerId = null;
+      fn(...args);
+    }, waitMs);
+  };
+}
+
 // Allow Enter key to trigger generate on text inputs
 if (typeof document !== "undefined") {
   document.querySelectorAll("input[type='text']").forEach((el) => {
@@ -535,7 +546,7 @@ if (typeof document !== "undefined") {
   // ─── INIT ───────────────────────────────────────────────────────────────────
   document.addEventListener("DOMContentLoaded", () => {
     renderHistory();
-    document.getElementById("history-search")?.addEventListener("input", renderHistory);
+    document.getElementById("history-search")?.addEventListener("input", debounce(renderHistory, 120));
     document.getElementById("history-difficulty")?.addEventListener("change", renderHistory);
     document.getElementById("history-sort")?.addEventListener("change", renderHistory);
     document.getElementById("generator-form")?.addEventListener("submit", (e) => {
@@ -594,6 +605,7 @@ if (typeof module !== "undefined" && module.exports) {
     sortSavedIdeas,
     clearHistoryState,
     getSamplePreset,
+    debounce,
     escHtml,
   };
 }
