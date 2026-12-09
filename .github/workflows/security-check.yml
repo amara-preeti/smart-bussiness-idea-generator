@@ -1,0 +1,19 @@
+name: Security Hygiene Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  credential-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Verify zero credential leaks
+        run: |
+          python -c "from scripts.verify_project import check_credentials; leaks = check_credentials('.'); assert leaks == 0, f'Found {leaks} leaks'"
