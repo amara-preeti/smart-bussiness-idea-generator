@@ -305,6 +305,12 @@ function removeSavedIdea(ideas, targetKey) {
   });
 }
 
+function formatSavedDate(value) {
+  if (!value) return "Recently";
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? "Recently" : parsed.toLocaleDateString();
+}
+
 function renderHistory() {
   const container = document.getElementById("history-container");
   const clearBtn = document.getElementById("clear-btn");
@@ -332,7 +338,7 @@ function renderHistory() {
       <div class="history-item">
         <div>
           <div class="history-item-title">${escHtml(idea.title)}</div>
-          <div class="history-item-meta">${escHtml(idea.industry || "")} · ${escHtml(idea.difficulty || "")} · Saved ${new Date(idea.savedAt).toLocaleDateString()}</div>
+          <div class="history-item-meta">${escHtml(idea.industry || "")} · ${escHtml(idea.difficulty || "")} · Saved ${escHtml(formatSavedDate(idea.savedAt))}</div>
         </div>
         <button class="history-remove-btn" onclick="removeFromHistory(${escHtml(JSON.stringify(itemKey))})" title="Remove">✕</button>
       </div>
@@ -429,6 +435,7 @@ if (typeof module !== "undefined" && module.exports) {
     toggleSavedIdea,
     formatIdeasForClipboard,
     writeTextToClipboard,
+    formatSavedDate,
     escHtml,
   };
 }
