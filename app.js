@@ -332,13 +332,33 @@ function renderHistory() {
     }).join("") : `<p class="empty-state">No saved ideas match your search.</p>`;
 }
 
+function sanitizeCsvValue(value) {
+  const text = String(value ?? "");
+  const trimmedStart = text.replace(/^ +/, "");
+  const safe = /^[=+\-@\t\r]/.test(text) || /^[=+\-@]/.test(trimmedStart) ? `'${text}` : text;
+  return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+}
+
+function exportIdeasCsv(ideas) {
+  const header = "title,industry,difficulty,revenue_model,description";
+  const rows = (ideas || []).map((idea) =>
+    [idea.title, idea.industry, idea.difficulty, idea.revenueModel, idea.description]
+      .map(sanitizeCsvValue)
+      .join(",")
+  );
+  return [header, ...rows].join("\n");
+}
+
 function exportHistory(format) {
   const content = format === "json"
     ? JSON.stringify(savedIdeas, null, 2)
-    : savedIdeas.map((idea) => `## ${idea.title}\n\n${idea.description}\n\n- Industry: ${idea.industry}\n- Difficulty: ${idea.difficulty}`).join("\n\n");
+    : format === "csv"
+      ? exportIdeasCsv(savedIdeas)
+      : savedIdeas.map((idea) => `## ${idea.title}\n\n${idea.description}\n\n- Industry: ${idea.industry}\n- Difficulty: ${idea.difficulty}`).join("\n\n");
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([content], { type: "text/plain" }));
-  link.download = `ideaforge-saved-ideas.${format === "json" ? "json" : "md"}`;
+  const ext = format === "json" ? "json" : format === "csv" ? "csv" : "md";
+  link.download = `ideaforge-saved-ideas.${ext}`;
   link.click();
   URL.revokeObjectURL(link.href);
 }
@@ -423,6 +443,7 @@ if (typeof module !== "undefined" && module.exports) {
     writeTextToClipboard,
     formatSavedDate,
     computeFitScore,
+    exportIdeasCsv,
     escHtml,
   };
 }
