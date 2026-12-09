@@ -210,31 +210,40 @@ function renderIdeas(ideas) {
 }
 
 // ─── SAVE IDEA ────────────────────────────────────────────────────────────────
+function ideaSignature(idea) {
+  return `${String(idea?.title || "").trim().toLowerCase()}::${String(idea?.industry || "").trim().toLowerCase()}`;
+}
+
+function isIdeaSaved(ideas, candidate) {
+  const sig = ideaSignature(candidate);
+  return ideas.some((item) => ideaSignature(item) === sig);
+}
+
+function toggleSavedIdea(ideas, candidate) {
+  const sig = ideaSignature(candidate);
+  if (isIdeaSaved(ideas, candidate)) {
+    return { saved: false, ideas: ideas.filter((item) => ideaSignature(item) !== sig) };
+  }
+  const entry = {
+    ...candidate,
+    id: candidate.id || `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    savedAt: new Date().toISOString(),
+  };
+  return { saved: true, ideas: [entry, ...ideas] };
+}
+
 function saveIdea(idx) {
   const idea = window._currentIdeas?.[idx];
   if (!idea) return;
 
   const btn = document.querySelector(`.idea-save-btn[data-idx="${idx}"]`);
-  if (btn?.classList.contains("saved")) {
-    btn.textContent = "💾 Save";
-    btn.classList.remove("saved");
-    savedIdeas = savedIdeas.filter((i) => i.title !== idea.title);
-    persistSavedIdeas(savedIdeas);
-    renderHistory();
-    return;
-  }
-
-  const entry = {
-    ...idea,
-    id: idea.id || `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    savedAt: new Date().toISOString(),
-  };
-  savedIdeas.unshift(entry);
+  const result = toggleSavedIdea(savedIdeas, idea);
+  savedIdeas = result.ideas;
   persistSavedIdeas(savedIdeas);
 
   if (btn) {
-    btn.textContent = "✅ Saved";
-    btn.classList.add("saved");
+    btn.textContent = result.saved ? "✅ Saved" : "💾 Save";
+    btn.classList.toggle("saved", result.saved);
   }
 
   renderHistory();
@@ -399,6 +408,9 @@ if (typeof module !== "undefined" && module.exports) {
     removeSavedIdea,
     loadSavedIdeas,
     persistSavedIdeas,
+    ideaSignature,
+    isIdeaSaved,
+    toggleSavedIdea,
     escHtml,
   };
 }
