@@ -116,51 +116,6 @@ async function generateIdeas() {
   }
 }
 
-// ─── PARSE IDEAS ─────────────────────────────────────────────────────────────
-function parseIdeas(raw) {
-  // Strip markdown code fences if present
-  let text = raw.trim();
-  text = text.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```\s*$/g, "").trim();
-
-  // Find JSON array in the text
-  const startIdx = text.indexOf("[");
-  const endIdx = text.lastIndexOf("]");
-  if (startIdx !== -1 && endIdx !== -1) {
-    text = text.slice(startIdx, endIdx + 1);
-  }
-
-  try {
-    const parsed = JSON.parse(text);
-    return Array.isArray(parsed) ? parsed : [parsed];
-  } catch (e) {
-    console.warn("JSON parse failed, attempting field extraction…", e);
-    return extractIdeasFallback(raw);
-  }
-}
-
-// Fallback: try to extract ideas heuristically
-function extractIdeasFallback(raw) {
-  const ideas = [];
-  const titleMatches = raw.match(/"title"\s*:\s*"([^"]+)"/g) || [];
-  const descMatches = raw.match(/"description"\s*:\s*"([^"]+)"/g) || [];
-
-  titleMatches.forEach((tm, i) => {
-    const title = tm.match(/"title"\s*:\s*"([^"]+)"/)?.[1] || `Business Idea ${i + 1}`;
-    const description = descMatches[i]?.match(/"description"\s*:\s*"([^"]+)"/)?.[1] || "No description available.";
-    ideas.push({
-      title,
-      description,
-      industry: "General",
-      difficulty: "Medium",
-      revenueModel: "TBD",
-      marketPotential: "To be researched",
-      nextSteps: ["Research your market", "Create a business plan", "Launch an MVP"],
-    });
-  });
-
-  return ideas.length > 0 ? ideas : null;
-}
-
 // ─── RENDER IDEAS ─────────────────────────────────────────────────────────────
 function renderIdeas(ideas) {
   const container = document.getElementById("ideas-container");
