@@ -5,9 +5,32 @@
 
 // ─── STATE ────────────────────────────────────────────────────────────────────
 let ideaCount = 3;
-let savedIdeas = typeof localStorage !== "undefined"
-  ? JSON.parse(localStorage.getItem("savedIdeas") || "[]")
-  : [];
+
+function loadSavedIdeas(storage = typeof localStorage !== "undefined" ? localStorage : null) {
+  if (!storage || typeof storage.getItem !== "function") return [];
+  try {
+    const raw = storage.getItem("savedIdeas");
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (err) {
+    console.warn("Unable to read saved ideas from storage:", err);
+    return [];
+  }
+}
+
+function persistSavedIdeas(ideas, storage = typeof localStorage !== "undefined" ? localStorage : null) {
+  if (!storage || typeof storage.setItem !== "function") return false;
+  try {
+    storage.setItem("savedIdeas", JSON.stringify(ideas));
+    return true;
+  } catch (err) {
+    console.warn("Unable to persist saved ideas:", err);
+    return false;
+  }
+}
+
+let savedIdeas = loadSavedIdeas();
 
 // ─── LOCAL GENERATOR ─────────────────────────────────────────────────────────
 function generateLocalIdeas({ skills, budget, industry, audience, context, count }) {
@@ -196,7 +219,7 @@ function saveIdea(idx) {
     btn.textContent = "💾 Save";
     btn.classList.remove("saved");
     savedIdeas = savedIdeas.filter((i) => i.title !== idea.title);
-    localStorage.setItem("savedIdeas", JSON.stringify(savedIdeas));
+    persistSavedIdeas(savedIdeas);
     renderHistory();
     return;
   }
@@ -207,7 +230,7 @@ function saveIdea(idx) {
     savedAt: new Date().toISOString(),
   };
   savedIdeas.unshift(entry);
-  localStorage.setItem("savedIdeas", JSON.stringify(savedIdeas));
+  persistSavedIdeas(savedIdeas);
 
   if (btn) {
     btn.textContent = "✅ Saved";
@@ -306,7 +329,7 @@ function exportHistory(format) {
 function removeFromHistory(targetKey) {
   savedIdeas = removeSavedIdea(savedIdeas, targetKey);
   if (typeof localStorage !== "undefined") {
-    localStorage.setItem("savedIdeas", JSON.stringify(savedIdeas));
+    persistSavedIdeas(savedIdeas);
   }
   renderHistory();
 }
@@ -374,6 +397,8 @@ if (typeof module !== "undefined" && module.exports) {
     generateLocalIdeas,
     filterSavedIdeas,
     removeSavedIdea,
+    loadSavedIdeas,
+    persistSavedIdeas,
     escHtml,
   };
 }
