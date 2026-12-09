@@ -8,7 +8,9 @@ from .export import to_csv, to_json, to_markdown
 from .generation import generate_ideas
 from .health import health_report
 from .models import IdeaProfile
+from .analytics import portfolio_summary
 from .ranking import rank_ideas
+from .repository import IdeaRepository
 from .validation import validate_profile
 
 
@@ -26,6 +28,8 @@ def build_parser() -> argparse.ArgumentParser:
     gen.add_argument("--format", choices=("json", "markdown", "csv"), default="json")
 
     subparsers.add_parser("health", help="Print offline health status as JSON")
+    summ = subparsers.add_parser("summarize", help="Summarize a saved ideas JSON repository")
+    summ.add_argument("--storage", required=True, help="Path to saved ideas JSON file")
     return parser
 
 
@@ -35,6 +39,11 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "health":
         print(json.dumps(health_report(DEFAULT_CONFIG), indent=2))
+        return 0
+
+    if args.command == "summarize":
+        repo = IdeaRepository(args.storage)
+        print(json.dumps(portfolio_summary(repo.list()), indent=2))
         return 0
 
     profile = IdeaProfile(
