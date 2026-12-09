@@ -4,7 +4,7 @@ IdeaForge Local is an offline-first business idea generator. It uses determinist
 
 ## Run
 
-Requirements: Node.js 16 or newer. Python 3.11 or newer is optional for the analysis utilities.
+Requirements: Node.js 16 or newer (Node 24+ recommended for running TypeScript unit tests directly). Python 3.11 or newer is optional for the analysis utilities and CLI.
 
 ```powershell
 npm install
@@ -12,17 +12,18 @@ npm run build
 npm start
 ```
 
-Open <http://localhost:3000>. The project has no runtime JavaScript dependencies, so `npm install` only confirms the package manifest; it does not contact a remote AI service.
+Open <http://127.0.0.1:3000>. The project has no runtime JavaScript dependencies, so `npm install` only confirms the package manifest; it does not contact a remote AI service.
 
-For a direct local analysis check:
+For a direct local analysis check and CLI usage:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m coverage run -m pytest
-.\.venv\Scripts\python.exe -m coverage report -m
+.\.venv\Scripts\python.exe -m coverage report --include="python_app/*"
+.\.venv\Scripts\python.exe -m python_app health
 ```
 
-Useful commands:
+Useful Node commands:
 
 ```powershell
 npm run check
@@ -30,20 +31,22 @@ npm test
 npm run coverage
 ```
 
-The build command validates the JavaScript entry points and copies the browser assets into `dist/`. The development server serves the source files directly.
-
-The Python domain layer includes deterministic generation, scoring, ranking, persona analysis, budget rules, search, persistence, export, health reporting, tagging, and audit events. Install development tools with `python -m pip install -r requirements-dev.txt` before measuring coverage.
+The build command validates the JavaScript entry points, emits `dist/manifest.json`, and copies the browser assets into `dist/`. The development server serves only safe static browser assets on `127.0.0.1`.
 
 ## Features
 
-- Generates tailored ideas from skills, budget, industry, audience, and context.
-- Stores saved ideas in browser `localStorage`.
-- Supports idea count adjustment, history management, and copy-to-clipboard.
+- Generates budget-aware business ideas from skills, budget, industry, audience, and context.
+- Computes tokenized fit scores (`0–100`) consistently across browser JS, TypeScript, and Python.
+- Stores saved ideas in browser `localStorage` with filtered search, deduplication, and JSON/Markdown/CSV exports.
 - Uses no external network request, telemetry, credential, or cloud service.
 
-## Architecture
+## Architecture & Documentation
 
-The browser owns the generation workflow in `app.js`. `server.js` is only a static file server for local development. Python utilities under `python_app/` provide reusable offline scoring and validation logic.
+- [Architecture Overview](docs/ARCHITECTURE.md)
+- [Python API Reference](docs/PYTHON_API.md)
+- [Accessibility Checklist](docs/ACCESSIBILITY.md)
+- [Contributing Guidelines](CONTRIBUTING.md)
+- [Security Policy](SECURITY.md)
 
 ## Security and licensing
 
