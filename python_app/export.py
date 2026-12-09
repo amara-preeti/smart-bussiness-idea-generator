@@ -41,5 +41,13 @@ def to_markdown(ideas: Iterable[BusinessIdea]) -> str:
     sections = []
     for idea in ideas:
         steps = "\n".join(f"- {step}" for step in idea.next_steps)
-        sections.append(f"## {idea.title}\n\n{idea.description}\n\n**Industry:** {idea.industry}\n\n{steps}")
+        meta = (
+            f"- **Industry:** {idea.industry}\n"
+            f"- **Difficulty:** {idea.difficulty}\n"
+            f"- **Revenue Model:** {idea.revenue_model}"
+        )
+        block = f"## {idea.title}\n\n{idea.description}\n\n{meta}"
+        if steps:
+            block += f"\n\n{steps}"
+        sections.append(block)
     return "\n\n".join(sections)
