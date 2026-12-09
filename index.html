@@ -104,9 +104,9 @@
         <div class="form-group full-width">
           <span class="field-label" id="count-label">Number of Ideas</span>
           <div class="count-selector" role="group" aria-labelledby="count-label">
-            <button type="button" class="count-btn" onclick="adjustCount(-1)">−</button>
+            <button type="button" class="count-btn" aria-label="Decrease idea count" onclick="adjustCount(-1)">−</button>
             <span id="count-display">3</span>
-            <button type="button" class="count-btn" onclick="adjustCount(1)">+</button>
+            <button type="button" class="count-btn" aria-label="Increase idea count" onclick="adjustCount(1)">+</button>
           </div>
         </div>
       </div>
@@ -118,10 +118,10 @@
       </form>
 
       <!-- Error -->
-      <div id="error-box" class="error-box hidden"></div>
+      <div id="error-box" class="error-box hidden" role="alert" aria-live="polite"></div>
 
       <!-- Results -->
-      <div id="results-section" class="results-section hidden">
+      <div id="results-section" class="results-section hidden" aria-live="polite">
         <div class="results-header">
           <h3>Your Business Ideas</h3>
           <button type="button" class="btn-copy" onclick="copyAll()">📋 Copy All</button>
