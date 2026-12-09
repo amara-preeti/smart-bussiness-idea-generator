@@ -165,7 +165,7 @@ function renderIdeas(ideas) {
       <div class="idea-header">
         <span class="idea-number">Idea #${idx + 1}</span>
         <span class="idea-title">${escHtml(idea.title || "Untitled")}</span>
-        <button class="idea-save-btn" onclick="saveIdea(${idx})" data-idx="${idx}">💾 Save</button>
+        <button type="button" class="idea-save-btn" data-idx="${idx}">💾 Save</button>
       </div>
       <div class="idea-body">
         <p>${escHtml(idea.description || "")}</p>
@@ -326,7 +326,7 @@ function renderHistory() {
           <div class="history-item-title">${escHtml(idea.title)}</div>
           <div class="history-item-meta">${escHtml(idea.industry || "")} · ${escHtml(idea.difficulty || "")} · Saved ${escHtml(formatSavedDate(idea.savedAt))}</div>
         </div>
-        <button class="history-remove-btn" onclick="removeFromHistory(${escHtml(JSON.stringify(itemKey))})" title="Remove">✕</button>
+        <button type="button" class="history-remove-btn" data-remove-key="${escHtml(itemKey)}" title="Remove">✕</button>
       </div>
     `;
     }).join("") : `<p class="empty-state">No saved ideas match your search.</p>`;
@@ -445,6 +445,24 @@ if (typeof document !== "undefined") {
   document.addEventListener("DOMContentLoaded", () => {
     renderHistory();
     document.getElementById("history-search")?.addEventListener("input", renderHistory);
+    document.getElementById("generator-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      generateIdeas();
+    });
+    document.getElementById("count-dec-btn")?.addEventListener("click", () => adjustCount(-1));
+    document.getElementById("count-inc-btn")?.addEventListener("click", () => adjustCount(1));
+    document.getElementById("copy-all-btn")?.addEventListener("click", copyAll);
+    document.getElementById("export-json-btn")?.addEventListener("click", () => exportHistory("json"));
+    document.getElementById("export-markdown-btn")?.addEventListener("click", () => exportHistory("markdown"));
+    document.getElementById("clear-btn")?.addEventListener("click", clearHistory);
+    document.getElementById("ideas-container")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".idea-save-btn");
+      if (btn && btn.dataset.idx !== undefined) saveIdea(Number(btn.dataset.idx));
+    });
+    document.getElementById("history-container")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".history-remove-btn");
+      if (btn && btn.dataset.removeKey !== undefined) removeFromHistory(btn.dataset.removeKey);
+    });
   });
 }
 
