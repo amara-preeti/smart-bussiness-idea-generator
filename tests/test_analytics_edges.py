@@ -7,7 +7,9 @@ def test_portfolio_summary_empty_iterable():
     assert summary == {
         "total": 0,
         "difficulty_counts": {},
+        "difficulty_percentages": {},
         "industry_counts": {},
+        "revenue_model_counts": {},
         "average_steps": 0,
     }
 
@@ -16,8 +18,8 @@ def test_portfolio_summary_consumes_generator_once_and_computes_average_steps():
     ideas = (
         item
         for item in [
-            BusinessIdea("A", "Desc", "Tech", "Easy", "Service", ("Step 1",)),
-            BusinessIdea("B", "Desc", "Tech", "Medium", "Membership", ("Step 1", "Step 2")),
+            BusinessIdea("A", "Desc", "Tech", "Easy", "Service", ("One",)),
+            BusinessIdea("B", "Desc", "Tech", "Medium", "Membership", ("One", "Two")),
             BusinessIdea("C", "Desc", "Food", "Medium", "Product", ()),
         ]
     )
