@@ -132,13 +132,35 @@ function createAppServer(rootDir = __dirname) {
   return http.createServer(handleRequest(rootDir));
 }
 
+
+function attachGracefulShutdown(server, signals = ["SIGINT", "SIGTERM"]) {
+  const handlers = [];
+  for (const sig of signals) {
+    const handler = () => {
+      server.close(() => {
+        if (require.main === module) process.exit(0);
+      });
+    };
+    process.on(sig, handler);
+    handlers.push([sig, handler]);
+  }
+  return () => {
+    for (const [sig, handler] of handlers) {
+      process.removeListener(sig, handler);
+    }
+  };
+}
+
 if (require.main === module) {
-  createAppServer(__dirname).listen(PORT, HOST, () => {
+  const server = createAppServer(__dirname);
+  attachGracefulShutdown(server);
+  server.listen(PORT, HOST, () => {
     console.log(`✅ Server running → http://${HOST}:${PORT}`);
   });
 }
 
 module.exports = {
+  attachGracefulShutdown,
   MIME,
   SECURITY_HEADERS,
   createAppServer,
