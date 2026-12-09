@@ -24,7 +24,10 @@ def to_json(ideas: Iterable[BusinessIdea]) -> str:
 
 def to_csv(ideas: Iterable[BusinessIdea]) -> str:
     output = io.StringIO()
-    writer = csv.DictWriter(output, fieldnames=["title", "industry", "difficulty", "revenue_model", "description"])
+    writer = csv.DictWriter(
+        output,
+        fieldnames=["title", "industry", "difficulty", "revenue_model", "description", "next_steps"],
+    )
     writer.writeheader()
     for idea in ideas:
         writer.writerow({
@@ -33,6 +36,7 @@ def to_csv(ideas: Iterable[BusinessIdea]) -> str:
             "difficulty": _sanitize_csv_cell(idea.difficulty),
             "revenue_model": _sanitize_csv_cell(idea.revenue_model),
             "description": _sanitize_csv_cell(idea.description),
+            "next_steps": _sanitize_csv_cell(" | ".join(idea.next_steps)),
         })
     return output.getvalue()
 
