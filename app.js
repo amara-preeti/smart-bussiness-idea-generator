@@ -462,6 +462,33 @@ function clearHistory() {
 }
 
 // ─── UI HELPERS ───────────────────────────────────────────────────────────────
+function getSamplePreset() {
+  return {
+    skills: "python, automation, design",
+    budget: "under $1,000",
+    industry: "Education",
+    audience: "remote teachers",
+    context: "Help instructors prep lesson templates in under 15 minutes",
+  };
+}
+
+function applySamplePreset() {
+  if (typeof document === "undefined") return;
+  const sample = getSamplePreset();
+  document.getElementById("skills").value = sample.skills;
+  document.getElementById("budget").value = sample.budget;
+  document.getElementById("industry").value = sample.industry;
+  document.getElementById("audience").value = sample.audience;
+  document.getElementById("context").value = sample.context;
+}
+
+function resetGeneratorForm() {
+  if (typeof document === "undefined") return;
+  document.getElementById("generator-form")?.reset();
+  hideError();
+  hideResults();
+}
+
 function adjustCount(delta) {
   ideaCount = Math.max(1, Math.min(5, ideaCount + delta));
   document.getElementById("count-display").textContent = ideaCount;
@@ -521,6 +548,8 @@ if (typeof document !== "undefined") {
     document.getElementById("export-json-btn")?.addEventListener("click", () => exportHistory("json"));
     document.getElementById("export-markdown-btn")?.addEventListener("click", () => exportHistory("markdown"));
     document.getElementById("clear-btn")?.addEventListener("click", clearHistory);
+    document.getElementById("sample-btn")?.addEventListener("click", applySamplePreset);
+    document.getElementById("reset-btn")?.addEventListener("click", resetGeneratorForm);
     document.getElementById("ideas-container")?.addEventListener("click", (e) => {
       const btn = e.target.closest(".idea-save-btn");
       if (btn && btn.dataset.idx !== undefined) saveIdea(Number(btn.dataset.idx));
@@ -564,6 +593,7 @@ if (typeof module !== "undefined" && module.exports) {
     exportIdeasMarkdown,
     sortSavedIdeas,
     clearHistoryState,
+    getSamplePreset,
     escHtml,
   };
 }
