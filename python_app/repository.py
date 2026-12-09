@@ -70,3 +70,18 @@ class IdeaRepository:
             return False
         self._write_ideas(remaining)
         return True
+
+    def count(self) -> int:
+        return len(self.list())
+
+    def upsert(self, idea: BusinessIdea) -> bool:
+        """Insert a new idea or replace an existing one with the same title. Returns True if inserted."""
+        ideas = self.list()
+        for idx, existing in enumerate(ideas):
+            if existing.title == idea.title:
+                ideas[idx] = idea
+                self._write_ideas(ideas)
+                return False
+        ideas.append(idea)
+        self._write_ideas(ideas)
+        return True
