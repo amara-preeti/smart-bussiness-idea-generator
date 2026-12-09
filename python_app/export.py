@@ -6,6 +6,17 @@ from collections.abc import Iterable
 
 from .models import BusinessIdea
 
+_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _sanitize_csv_cell(value: str) -> str:
+    """Neutralize spreadsheet formula triggers in exported CSV cells."""
+    text = str(value)
+    stripped = text.lstrip(" ")
+    if text.startswith(_FORMULA_PREFIXES) or (stripped and stripped.startswith(("=", "+", "-", "@"))):
+        return f"'{text}"
+    return text
+
 
 def to_json(ideas: Iterable[BusinessIdea]) -> str:
     return json.dumps([asdict(idea) for idea in ideas], indent=2)
@@ -16,8 +27,13 @@ def to_csv(ideas: Iterable[BusinessIdea]) -> str:
     writer = csv.DictWriter(output, fieldnames=["title", "industry", "difficulty", "revenue_model", "description"])
     writer.writeheader()
     for idea in ideas:
-        writer.writerow({"title": idea.title, "industry": idea.industry, "difficulty": idea.difficulty,
-                         "revenue_model": idea.revenue_model, "description": idea.description})
+        writer.writerow({
+            "title": _sanitize_csv_cell(idea.title),
+            "industry": _sanitize_csv_cell(idea.industry),
+            "difficulty": _sanitize_csv_cell(idea.difficulty),
+            "revenue_model": _sanitize_csv_cell(idea.revenue_model),
+            "description": _sanitize_csv_cell(idea.description),
+        })
     return output.getvalue()
 
 
