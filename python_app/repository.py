@@ -32,10 +32,25 @@ class IdeaRepository:
         ideas.append(idea)
         self._write_ideas(ideas)
 
+    def get(self, title: str) -> BusinessIdea | None:
+        for idea in self.list():
+            if idea.title == title:
+                return idea
+        return None
+
+    def clear(self) -> None:
+        if self.path.exists():
+            self._write_ideas([])
+
     def list(self) -> list[BusinessIdea]:
         if not self.path.exists():
             return []
-        records = json.loads(self.path.read_text(encoding="utf-8"))
+        try:
+            records = json.loads(self.path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"Corrupt repository JSON in {self.path}") from exc
+        if not isinstance(records, list):
+            raise ValueError(f"Repository JSON in {self.path} must be a list")
         return [
             BusinessIdea(
                 title=item["title"],
