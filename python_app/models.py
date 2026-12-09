@@ -10,6 +10,17 @@ class IdeaProfile:
     context: str = ""
 
 
+def normalize_profile(profile: IdeaProfile) -> IdeaProfile:
+    """Return a whitespace-trimmed copy of an IdeaProfile."""
+    return IdeaProfile(
+        skills=profile.skills.strip(),
+        budget=profile.budget.strip(),
+        industry=profile.industry.strip(),
+        audience=profile.audience.strip(),
+        context=profile.context.strip(),
+    )
+
+
 @dataclass(frozen=True)
 class BusinessIdea:
     title: str
