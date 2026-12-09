@@ -1,6 +1,6 @@
 # IdeaForge Local
 
-IdeaForge Local is an offline-first business idea generator. It uses deterministic templates and local scoring rules, so user input never leaves the browser and no API key or external AI service is required.
+IdeaForge Local is an offline-first business idea generator. It uses deterministic templates and local scoring rules, so user input never leaves the browser and no external credentials or cloud AI service are required.
 
 ## Run
 
@@ -12,14 +12,14 @@ npm run build
 npm start
 ```
 
-Open <http://localhost:3000>. The project has no runtime JavaScript dependencies, so `npm install` only confirms the package manifest; it does not contact an AI service.
+Open <http://localhost:3000>. The project has no runtime JavaScript dependencies, so `npm install` only confirms the package manifest; it does not contact a remote AI service.
 
 For a direct local analysis check:
 
 ```powershell
-python -m pytest
-python -m coverage run -m pytest
-python -m coverage report -m
+.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe -m coverage run -m pytest
+.\.venv\Scripts\python.exe -m coverage report -m
 ```
 
 Useful commands:
@@ -39,7 +39,7 @@ The Python domain layer includes deterministic generation, scoring, ranking, per
 - Generates tailored ideas from skills, budget, industry, audience, and context.
 - Stores saved ideas in browser `localStorage`.
 - Supports idea count adjustment, history management, and copy-to-clipboard.
-- Uses no external API, network request, telemetry, credential, or cloud service.
+- Uses no external network request, telemetry, credential, or cloud service.
 
 ## Architecture
 
@@ -47,4 +47,4 @@ The browser owns the generation workflow in `app.js`. `server.js` is only a stat
 
 ## Security and licensing
 
-No sensitive data or credentials are required. This repository intentionally does not include an open-source license file.
+No sensitive data or external credentials are required. This repository intentionally does not include an open-source license file.
