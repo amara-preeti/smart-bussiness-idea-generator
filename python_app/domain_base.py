@@ -45,3 +45,8 @@ def serialize_entity(entity: Any) -> dict[str, Any]:
     if hasattr(entity, "to_dict"):
         return entity.to_dict()
     return asdict(entity)
+
+
+def validate_required_fields(entity: Any, fields: tuple[str, ...] = ("field_0", "created_at")) -> bool:
+    """Return True when all required string attributes on a domain entity are truthy."""
+    return all(bool(getattr(entity, name, "")) for name in fields)
