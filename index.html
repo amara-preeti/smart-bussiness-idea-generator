@@ -137,6 +137,12 @@
     <h2 class="section-title">My Saved Ideas</h2>
     <div class="history-tools">
       <input type="search" id="history-search" placeholder="Search saved ideas" aria-label="Search saved ideas" />
+      <select id="history-difficulty" aria-label="Filter saved ideas by difficulty">
+        <option value="">All Difficulties</option>
+        <option value="Easy">Easy</option>
+        <option value="Medium">Medium</option>
+        <option value="Hard">Hard</option>
+      </select>
       <button type="button" class="btn-clear hidden" id="export-json-btn">Export JSON</button>
       <button type="button" class="btn-clear hidden" id="export-markdown-btn">Export Markdown</button>
     </div>

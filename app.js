@@ -283,14 +283,19 @@ function copyAll() {
 }
 
 // ─── HISTORY ─────────────────────────────────────────────────────────────────
-function filterSavedIdeas(ideas, query) {
+function filterSavedIdeas(ideas, query, difficulty = "") {
   const normalizedQuery = String(query || "").trim().toLowerCase();
-  if (!normalizedQuery) return [...ideas];
-  return ideas.filter((idea) =>
-    `${idea.title || ""} ${idea.description || ""} ${idea.industry || ""}`
-      .toLowerCase()
-      .includes(normalizedQuery)
-  );
+  const normalizedDiff = String(difficulty || "").trim().toLowerCase();
+  return (ideas || []).filter((idea) => {
+    const matchesQuery =
+      !normalizedQuery ||
+      `${idea.title || ""} ${idea.description || ""} ${idea.industry || ""}`
+        .toLowerCase()
+        .includes(normalizedQuery);
+    const matchesDiff =
+      !normalizedDiff || String(idea.difficulty || "").trim().toLowerCase() === normalizedDiff;
+    return matchesQuery && matchesDiff;
+  });
 }
 
 function removeSavedIdea(ideas, targetKey) {
@@ -312,7 +317,8 @@ function renderHistory() {
   const exportJsonBtn = document.getElementById("export-json-btn");
   const exportMarkdownBtn = document.getElementById("export-markdown-btn");
   const query = document.getElementById("history-search")?.value || "";
-  const visibleIdeas = filterSavedIdeas(savedIdeas, query);
+  const difficulty = document.getElementById("history-difficulty")?.value || "";
+  const visibleIdeas = filterSavedIdeas(savedIdeas, query, difficulty);
 
   if (savedIdeas.length === 0) {
     container.innerHTML = `<p class="empty-state">No ideas saved yet. Generate some above!</p>`;
@@ -454,6 +460,7 @@ if (typeof document !== "undefined") {
   document.addEventListener("DOMContentLoaded", () => {
     renderHistory();
     document.getElementById("history-search")?.addEventListener("input", renderHistory);
+    document.getElementById("history-difficulty")?.addEventListener("change", renderHistory);
     document.getElementById("generator-form")?.addEventListener("submit", (e) => {
       e.preventDefault();
       generateIdeas();
