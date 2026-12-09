@@ -349,12 +349,31 @@ function exportIdeasCsv(ideas) {
   return [header, ...rows].join("\n");
 }
 
+function exportIdeasMarkdown(ideas) {
+  return (ideas || [])
+    .map((idea) => {
+      const steps = (idea.nextSteps || []).map((s) => `  - ${s}`).join("\n");
+      return [
+        `## ${idea.title}`,
+        "",
+        idea.description || "",
+        "",
+        `- Industry: ${idea.industry || "General"}`,
+        `- Difficulty: ${idea.difficulty || "Medium"}`,
+        `- Revenue Model: ${idea.revenueModel || "TBD"}`,
+        ...(idea.marketPotential ? [`- Market Potential: ${idea.marketPotential}`] : []),
+        ...(steps ? ["- Next Steps:", steps] : []),
+      ].join("\n");
+    })
+    .join("\n\n");
+}
+
 function exportHistory(format) {
   const content = format === "json"
     ? JSON.stringify(savedIdeas, null, 2)
     : format === "csv"
       ? exportIdeasCsv(savedIdeas)
-      : savedIdeas.map((idea) => `## ${idea.title}\n\n${idea.description}\n\n- Industry: ${idea.industry}\n- Difficulty: ${idea.difficulty}`).join("\n\n");
+      : exportIdeasMarkdown(savedIdeas);
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([content], { type: "text/plain" }));
   const ext = format === "json" ? "json" : format === "csv" ? "csv" : "md";
@@ -444,6 +463,7 @@ if (typeof module !== "undefined" && module.exports) {
     formatSavedDate,
     computeFitScore,
     exportIdeasCsv,
+    exportIdeasMarkdown,
     escHtml,
   };
 }
