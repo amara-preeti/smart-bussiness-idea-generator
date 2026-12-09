@@ -6,7 +6,8 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
+const HOST = process.env.HOST || "127.0.0.1";
 
 // ── Static file helper ───────────────────────────────────────────────────────
 const MIME = { ".html": "text/html", ".css": "text/css", ".js": "application/javascript" };
@@ -76,7 +77,7 @@ const SECURITY_HEADERS = {
   "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'",
 };
 
-function serveStatic(res, filePath) {
+function serveStatic(res, filePath, method = "GET") {
   fs.readFile(filePath, (err, data) => {
     if (err) {
       res.writeHead(404, { ...SECURITY_HEADERS, "Content-Type": "text/plain; charset=utf-8" });
@@ -87,12 +88,22 @@ function serveStatic(res, filePath) {
       ...SECURITY_HEADERS,
       "Content-Type": MIME[path.extname(filePath)] || "text/plain; charset=utf-8",
     });
-    res.end(data);
+    res.end(method === "HEAD" ? undefined : data);
   });
 }
 
 function handleRequest(rootDir = __dirname) {
   return (req, res) => {
+    const method = String(req.method || "GET").toUpperCase();
+    if (method !== "GET" && method !== "HEAD") {
+      res.writeHead(405, {
+        ...SECURITY_HEADERS,
+        Allow: "GET, HEAD",
+        "Content-Type": "text/plain; charset=utf-8",
+      });
+      res.end("Method Not Allowed");
+      return;
+    }
     const rawUrl = req.url || "/";
     const { allowed, badRequest, filePath } = resolveSafePath(rootDir, rawUrl);
     if (badRequest) {
@@ -105,7 +116,7 @@ function handleRequest(rootDir = __dirname) {
       res.end("Forbidden");
       return;
     }
-    serveStatic(res, filePath);
+    serveStatic(res, filePath, method);
   };
 }
 
@@ -114,8 +125,8 @@ function createAppServer(rootDir = __dirname) {
 }
 
 if (require.main === module) {
-  createAppServer(__dirname).listen(PORT, () => {
-    console.log(`✅ Server running → http://localhost:${PORT}`);
+  createAppServer(__dirname).listen(PORT, HOST, () => {
+    console.log(`✅ Server running → http://${HOST}:${PORT}`);
   });
 }
 
