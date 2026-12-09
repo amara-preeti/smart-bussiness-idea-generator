@@ -423,11 +423,42 @@ function removeFromHistory(targetKey) {
   renderHistory();
 }
 
+let pendingClearConfirm = false;
+
+function showToast(message) {
+  if (typeof document === "undefined") return;
+  const el = document.getElementById("toast-banner");
+  if (!el) return;
+  el.textContent = message;
+  el.classList.remove("hidden");
+  setTimeout(() => el.classList.add("hidden"), 2500);
+}
+
+function clearHistoryState(items, confirmed) {
+  if (!confirmed) {
+    return { cleared: false, ideas: items, message: "Click Clear History again to confirm." };
+  }
+  return { cleared: true, ideas: [], message: "Saved history cleared." };
+}
+
 function clearHistory() {
-  if (!confirm("Clear all saved ideas?")) return;
-  savedIdeas = [];
-  localStorage.removeItem("savedIdeas");
+  const result = clearHistoryState(savedIdeas, pendingClearConfirm);
+  if (!result.cleared) {
+    pendingClearConfirm = true;
+    const btn = document.getElementById("clear-btn");
+    if (btn) btn.textContent = "Confirm Clear All";
+    showToast(result.message);
+    return;
+  }
+  pendingClearConfirm = false;
+  savedIdeas = result.ideas;
+  if (typeof localStorage !== "undefined") {
+    localStorage.removeItem("savedIdeas");
+  }
+  const btn = document.getElementById("clear-btn");
+  if (btn) btn.textContent = "🗑 Clear History";
   renderHistory();
+  showToast(result.message);
 }
 
 // ─── UI HELPERS ───────────────────────────────────────────────────────────────
@@ -532,6 +563,7 @@ if (typeof module !== "undefined" && module.exports) {
     exportIdeasCsv,
     exportIdeasMarkdown,
     sortSavedIdeas,
+    clearHistoryState,
     escHtml,
   };
 }
