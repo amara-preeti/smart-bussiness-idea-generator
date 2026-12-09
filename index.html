@@ -99,7 +99,8 @@
         </div>
         <div class="form-group full-width">
           <label for="context">Additional Context <span class="optional">(optional)</span></label>
-          <textarea id="context" rows="3" placeholder="Any specific problems you want to solve, regions, constraints, or preferences…"></textarea>
+          <textarea id="context" rows="3" maxlength="1000" aria-describedby="context-counter" placeholder="Any specific problems you want to solve, regions, constraints, or preferences…"></textarea>
+          <span class="optional" id="context-counter">0 / 1000 characters</span>
         </div>
         <div class="form-group full-width">
           <span class="field-label" id="count-label">Number of Ideas</span>
