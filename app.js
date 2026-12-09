@@ -116,6 +116,33 @@ async function generateIdeas() {
   }
 }
 
+function extractSearchTerms(raw) {
+  if (!raw) return [];
+  const parts = String(raw)
+    .split(/[,;/]+/)
+    .map((part) => part.trim().toLowerCase())
+    .filter(Boolean);
+  return [...new Set(parts)];
+}
+
+function computeFitScore(idea, profile = {}) {
+  let score = 35;
+  const searchable = `${idea?.title || ""} ${idea?.description || ""} ${idea?.industry || ""}`.toLowerCase();
+  for (const field of [profile.skills, profile.industry, profile.audience]) {
+    const terms = extractSearchTerms(field);
+    if (terms.length > 0 && terms.some((term) => searchable.includes(term))) {
+      score += 15;
+    }
+  }
+  if (String(profile.budget || "").trim() && String(idea?.difficulty || "").toLowerCase() === "easy") {
+    score += 10;
+  }
+  if (Array.isArray(idea?.nextSteps) && idea.nextSteps.length > 0) {
+    score += 5;
+  }
+  return Math.min(score, 100);
+}
+
 // ─── RENDER IDEAS ─────────────────────────────────────────────────────────────
 function renderIdeas(ideas) {
   const container = document.getElementById("ideas-container");
@@ -391,6 +418,7 @@ if (typeof module !== "undefined" && module.exports) {
     formatIdeasForClipboard,
     writeTextToClipboard,
     formatSavedDate,
+    computeFitScore,
     escHtml,
   };
 }
