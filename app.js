@@ -250,9 +250,8 @@ function saveIdea(idx) {
 }
 
 // ─── COPY ALL ─────────────────────────────────────────────────────────────────
-function copyAll() {
-  if (!window._currentIdeas) return;
-  const text = window._currentIdeas
+function formatIdeasForClipboard(ideas) {
+  return (ideas || [])
     .map(
       (idea, i) =>
         `Idea #${i + 1}: ${idea.title}\n${idea.description}\n` +
@@ -261,14 +260,31 @@ function copyAll() {
         `Next Steps:\n${(idea.nextSteps || []).map((s) => `  → ${s}`).join("\n")}`
     )
     .join("\n\n─────────────────────────────────\n\n");
+}
 
-  navigator.clipboard.writeText(text).then(() => {
-    const btn = document.querySelector(".btn-copy");
-    if (btn) {
-      btn.textContent = "✅ Copied!";
-      setTimeout(() => (btn.textContent = "📋 Copy All"), 2000);
-    }
-  });
+async function writeTextToClipboard(text, clipboard = typeof navigator !== "undefined" ? navigator.clipboard : null) {
+  if (!clipboard || typeof clipboard.writeText !== "function") {
+    throw new Error("Clipboard API is unavailable in this browser context.");
+  }
+  await clipboard.writeText(text);
+}
+
+function copyAll() {
+  if (!window._currentIdeas) return;
+  const text = formatIdeasForClipboard(window._currentIdeas);
+
+  writeTextToClipboard(text)
+    .then(() => {
+      const btn = document.querySelector(".btn-copy");
+      if (btn) {
+        btn.textContent = "✅ Copied!";
+        setTimeout(() => (btn.textContent = "📋 Copy All"), 2000);
+      }
+    })
+    .catch((err) => {
+      console.error("Clipboard copy failed:", err);
+      showError("Unable to copy automatically. Please select and copy the ideas manually.");
+    });
 }
 
 // ─── HISTORY ─────────────────────────────────────────────────────────────────
@@ -411,6 +427,8 @@ if (typeof module !== "undefined" && module.exports) {
     ideaSignature,
     isIdeaSaved,
     toggleSavedIdea,
+    formatIdeasForClipboard,
+    writeTextToClipboard,
     escHtml,
   };
 }
