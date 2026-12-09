@@ -105,14 +105,14 @@
         <div class="form-group full-width">
           <span class="field-label" id="count-label">Number of Ideas</span>
           <div class="count-selector" role="group" aria-labelledby="count-label">
-            <button type="button" class="count-btn" aria-label="Decrease idea count" onclick="adjustCount(-1)">−</button>
+            <button type="button" class="count-btn" aria-label="Decrease idea count" id="count-dec-btn">−</button>
             <span id="count-display">3</span>
-            <button type="button" class="count-btn" aria-label="Increase idea count" onclick="adjustCount(1)">+</button>
+            <button type="button" class="count-btn" aria-label="Increase idea count" id="count-inc-btn">+</button>
           </div>
         </div>
       </div>
 
-      <button type="submit" class="btn-generate" id="generate-btn" onclick="generateIdeas()">
+      <button type="submit" class="btn-generate" id="generate-btn">
         <span id="btn-text">✨ Generate Business Ideas</span>
         <span id="btn-loader" class="loader hidden"></span>
       </button>
@@ -125,7 +125,7 @@
       <div id="results-section" class="results-section hidden" aria-live="polite">
         <div class="results-header">
           <h3>Your Business Ideas</h3>
-          <button type="button" class="btn-copy" onclick="copyAll()">📋 Copy All</button>
+          <button type="button" class="btn-copy" id="copy-all-btn">📋 Copy All</button>
         </div>
         <div id="ideas-container" class="ideas-container"></div>
       </div>
@@ -137,13 +137,13 @@
     <h2 class="section-title">My Saved Ideas</h2>
     <div class="history-tools">
       <input type="search" id="history-search" placeholder="Search saved ideas" aria-label="Search saved ideas" />
-      <button type="button" class="btn-clear hidden" id="export-json-btn" onclick="exportHistory('json')">Export JSON</button>
-      <button type="button" class="btn-clear hidden" id="export-markdown-btn" onclick="exportHistory('markdown')">Export Markdown</button>
+      <button type="button" class="btn-clear hidden" id="export-json-btn">Export JSON</button>
+      <button type="button" class="btn-clear hidden" id="export-markdown-btn">Export Markdown</button>
     </div>
     <div id="history-container" class="history-container">
       <p class="empty-state">No ideas saved yet. Generate some above!</p>
     </div>
-    <button type="button" class="btn-clear hidden" id="clear-btn" onclick="clearHistory()">🗑 Clear History</button>
+    <button type="button" class="btn-clear hidden" id="clear-btn">🗑 Clear History</button>
   </section>
 
   </main>
