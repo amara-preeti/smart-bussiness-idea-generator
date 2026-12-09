@@ -571,3 +571,39 @@ select option { background: #1a2035; color: #e2e8f0; }
   .step-arrow { transform: rotate(90deg); }
   .nav-links { display: none; }
 }
+
+/* ===== ACCESSIBILITY & REDUCED MOTION ===== */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: #1f4ef5;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  z-index: 200;
+}
+.skip-link:focus {
+  left: 16px;
+  top: 16px;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .floating-card,
+  .idea-card,
+  .loader {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+}
