@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <!-- Header -->
   <header class="header">
     <div class="header-inner">
@@ -26,6 +27,7 @@
     </div>
   </header>
 
+  <main id="main-content">
   <!-- Hero -->
   <section class="hero">
     <div class="hero-content">
@@ -71,6 +73,7 @@
       <h2>Business Idea Generator</h2>
       <p class="generator-sub">Fill in the details below and create personalized business ideas locally.</p>
 
+      <form id="generator-form" novalidate>
       <div class="form-grid">
         <div class="form-group">
           <label for="skills">Your Skills / Expertise</label>
@@ -108,10 +111,11 @@
         </div>
       </div>
 
-      <button type="button" class="btn-generate" id="generate-btn" onclick="generateIdeas()">
+      <button type="submit" class="btn-generate" id="generate-btn" onclick="generateIdeas()">
         <span id="btn-text">✨ Generate Business Ideas</span>
         <span id="btn-loader" class="loader hidden"></span>
       </button>
+      </form>
 
       <!-- Error -->
       <div id="error-box" class="error-box hidden"></div>
@@ -141,6 +145,7 @@
     <button type="button" class="btn-clear hidden" id="clear-btn" onclick="clearHistory()">🗑 Clear History</button>
   </section>
 
+  </main>
   <!-- Footer -->
   <footer class="footer">
     <p>Local-first idea generation · Your inputs stay in this browser</p>

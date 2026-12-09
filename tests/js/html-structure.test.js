@@ -18,6 +18,6 @@ test("all static buttons declare explicit type attribute", () => {
   const buttons = html.match(/<button\b[^>]*>/g) || [];
   assert.ok(buttons.length > 0);
   for (const tag of buttons) {
-    assert.match(tag, /\btype="button"/, `Missing type="button" on ${tag}`);
+    assert.match(tag, /\btype="(button|submit)"/, `Missing explicit type attribute on ${tag}`);
   }
 });
