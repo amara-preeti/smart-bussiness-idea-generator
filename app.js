@@ -165,7 +165,7 @@ function renderIdeas(ideas) {
       <div class="idea-header">
         <span class="idea-number">Idea #${idx + 1}</span>
         <span class="idea-title">${escHtml(idea.title || "Untitled")}</span>
-        <button type="button" class="idea-save-btn" data-idx="${idx}">💾 Save</button>
+        <div class="idea-actions"><button type="button" class="idea-copy-btn" data-copy-idx="${idx}">📋 Copy</button><button type="button" class="idea-save-btn" data-idx="${idx}">💾 Save</button></div>
       </div>
       <div class="idea-body">
         <p>${escHtml(idea.description || "")}</p>
@@ -236,6 +236,15 @@ function saveIdea(idx) {
 }
 
 // ─── COPY ALL ─────────────────────────────────────────────────────────────────
+function formatSingleIdea(idea, idx = 0) {
+  return (
+    `Idea #${idx + 1}: ${idea.title}\n${idea.description}\n` +
+    `Industry: ${idea.industry} | Difficulty: ${idea.difficulty} | Revenue: ${idea.revenueModel}\n` +
+    `Market: ${idea.marketPotential}\n` +
+    `Next Steps:\n${(idea.nextSteps || []).map((s) => `  → ${s}`).join("\n")}`
+  );
+}
+
 function formatIdeasForClipboard(ideas) {
   return (ideas || [])
     .map(
@@ -458,6 +467,19 @@ if (typeof document !== "undefined") {
     document.getElementById("ideas-container")?.addEventListener("click", (e) => {
       const btn = e.target.closest(".idea-save-btn");
       if (btn && btn.dataset.idx !== undefined) saveIdea(Number(btn.dataset.idx));
+      const copyBtn = e.target.closest(".idea-copy-btn");
+      if (copyBtn && copyBtn.dataset.copyIdx !== undefined) {
+        const idx = Number(copyBtn.dataset.copyIdx);
+        const idea = window._currentIdeas?.[idx];
+        if (idea) {
+          writeTextToClipboard(formatSingleIdea(idea, idx))
+            .then(() => {
+              copyBtn.textContent = "✅ Copied";
+              setTimeout(() => (copyBtn.textContent = "📋 Copy"), 1500);
+            })
+            .catch(() => showError("Unable to copy this idea automatically."));
+        }
+      }
     });
     document.getElementById("history-container")?.addEventListener("click", (e) => {
       const btn = e.target.closest(".history-remove-btn");
@@ -476,6 +498,7 @@ if (typeof module !== "undefined" && module.exports) {
     ideaSignature,
     isIdeaSaved,
     toggleSavedIdea,
+    formatSingleIdea,
     formatIdeasForClipboard,
     writeTextToClipboard,
     formatSavedDate,
