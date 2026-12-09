@@ -99,16 +99,16 @@
           <textarea id="context" rows="3" placeholder="Any specific problems you want to solve, regions, constraints, or preferences…"></textarea>
         </div>
         <div class="form-group full-width">
-          <label for="count">Number of Ideas</label>
-          <div class="count-selector">
-            <button class="count-btn" onclick="adjustCount(-1)">−</button>
+          <span class="field-label" id="count-label">Number of Ideas</span>
+          <div class="count-selector" role="group" aria-labelledby="count-label">
+            <button type="button" class="count-btn" onclick="adjustCount(-1)">−</button>
             <span id="count-display">3</span>
-            <button class="count-btn" onclick="adjustCount(1)">+</button>
+            <button type="button" class="count-btn" onclick="adjustCount(1)">+</button>
           </div>
         </div>
       </div>
 
-      <button class="btn-generate" id="generate-btn" onclick="generateIdeas()">
+      <button type="button" class="btn-generate" id="generate-btn" onclick="generateIdeas()">
         <span id="btn-text">✨ Generate Business Ideas</span>
         <span id="btn-loader" class="loader hidden"></span>
       </button>
@@ -120,7 +120,7 @@
       <div id="results-section" class="results-section hidden">
         <div class="results-header">
           <h3>Your Business Ideas</h3>
-          <button class="btn-copy" onclick="copyAll()">📋 Copy All</button>
+          <button type="button" class="btn-copy" onclick="copyAll()">📋 Copy All</button>
         </div>
         <div id="ideas-container" class="ideas-container"></div>
       </div>
@@ -132,13 +132,13 @@
     <h2 class="section-title">My Saved Ideas</h2>
     <div class="history-tools">
       <input type="search" id="history-search" placeholder="Search saved ideas" aria-label="Search saved ideas" />
-      <button class="btn-clear hidden" id="export-json-btn" onclick="exportHistory('json')">Export JSON</button>
-      <button class="btn-clear hidden" id="export-markdown-btn" onclick="exportHistory('markdown')">Export Markdown</button>
+      <button type="button" class="btn-clear hidden" id="export-json-btn" onclick="exportHistory('json')">Export JSON</button>
+      <button type="button" class="btn-clear hidden" id="export-markdown-btn" onclick="exportHistory('markdown')">Export Markdown</button>
     </div>
     <div id="history-container" class="history-container">
       <p class="empty-state">No ideas saved yet. Generate some above!</p>
     </div>
-    <button class="btn-clear hidden" id="clear-btn" onclick="clearHistory()">🗑 Clear History</button>
+    <button type="button" class="btn-clear hidden" id="clear-btn" onclick="clearHistory()">🗑 Clear History</button>
   </section>
 
   <!-- Footer -->
