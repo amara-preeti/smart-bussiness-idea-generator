@@ -311,6 +311,23 @@ function formatSavedDate(value) {
   return Number.isNaN(parsed.getTime()) ? "Recently" : parsed.toLocaleDateString();
 }
 
+const DIFFICULTY_RANK = { easy: 1, medium: 2, hard: 3 };
+
+function sortSavedIdeas(ideas, sortBy = "newest") {
+  const list = [...(ideas || [])];
+  if (sortBy === "title") {
+    return list.sort((a, b) => String(a.title || "").localeCompare(String(b.title || "")));
+  }
+  if (sortBy === "difficulty") {
+    return list.sort(
+      (a, b) =>
+        (DIFFICULTY_RANK[String(a.difficulty || "").toLowerCase()] || 9) -
+        (DIFFICULTY_RANK[String(b.difficulty || "").toLowerCase()] || 9)
+    );
+  }
+  return list.sort((a, b) => String(b.savedAt || "").localeCompare(String(a.savedAt || "")));
+}
+
 function renderHistory() {
   const container = document.getElementById("history-container");
   const clearBtn = document.getElementById("clear-btn");
@@ -318,7 +335,8 @@ function renderHistory() {
   const exportMarkdownBtn = document.getElementById("export-markdown-btn");
   const query = document.getElementById("history-search")?.value || "";
   const difficulty = document.getElementById("history-difficulty")?.value || "";
-  const visibleIdeas = filterSavedIdeas(savedIdeas, query, difficulty);
+  const sortBy = document.getElementById("history-sort")?.value || "newest";
+  const visibleIdeas = sortSavedIdeas(filterSavedIdeas(savedIdeas, query, difficulty), sortBy);
 
   if (savedIdeas.length === 0) {
     container.innerHTML = `<p class="empty-state">No ideas saved yet. Generate some above!</p>`;
@@ -461,6 +479,7 @@ if (typeof document !== "undefined") {
     renderHistory();
     document.getElementById("history-search")?.addEventListener("input", renderHistory);
     document.getElementById("history-difficulty")?.addEventListener("change", renderHistory);
+    document.getElementById("history-sort")?.addEventListener("change", renderHistory);
     document.getElementById("generator-form")?.addEventListener("submit", (e) => {
       e.preventDefault();
       generateIdeas();
@@ -512,6 +531,7 @@ if (typeof module !== "undefined" && module.exports) {
     computeFitScore,
     exportIdeasCsv,
     exportIdeasMarkdown,
+    sortSavedIdeas,
     escHtml,
   };
 }
