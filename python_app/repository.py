@@ -46,10 +46,14 @@ class IdeaRepository:
         if not self.path.exists():
             return []
         try:
-            records = json.loads(self.path.read_text(encoding="utf-8"))
+            payload = json.loads(self.path.read_text(encoding="utf-8"))
         except json.JSONDecodeError as exc:
             raise ValueError(f"Corrupt repository JSON in {self.path}") from exc
-        if not isinstance(records, list):
+        if isinstance(payload, dict) and isinstance(payload.get("items"), list):
+            records = payload["items"]
+        elif isinstance(payload, list):
+            records = payload
+        else:
             raise ValueError(f"Repository JSON in {self.path} must be a list")
         return [
             BusinessIdea(
