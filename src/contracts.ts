@@ -17,3 +17,25 @@ export interface BusinessIdea {
   marketPotential: string;
   nextSteps: string[];
 }
+
+export interface SavedIdea extends BusinessIdea {
+  id: string;
+  savedAt: string;
+}
+
+export interface ScoredIdea {
+  idea: BusinessIdea;
+  score: number;
+}
+
+export interface ValidationResult {
+  valid: boolean;
+  errors: string[];
+}
+
+export interface PortfolioSummary {
+  total: number;
+  difficultyCounts: Record<Difficulty, number>;
+  industryCounts: Record<string, number>;
+  averageSteps: number;
+}
