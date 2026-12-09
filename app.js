@@ -38,10 +38,11 @@ function generateLocalIdeas({ skills, budget, industry, audience, context, count
   const nicheText = industry || "your chosen market";
   const audienceText = audience || "a focused customer group";
   const contextText = context ? ` It can address this goal: ${context}.` : "";
+  const budgetText = budget ? ` Tailored for a ${budget} startup budget.` : "";
   const ideas = [
     {
       title: `${nicheText} Starter Studio`,
-      description: `A practical service that helps ${audienceText} solve a recurring problem in ${nicheText} using ${skillText}. Start with a focused offer, then turn the most requested work into repeatable packages.${contextText}`,
+      description: `A practical service that helps ${audienceText} solve a recurring problem in ${nicheText} using ${skillText}. Start with a focused offer, then turn the most requested work into repeatable packages.${contextText}${budgetText}`,
       industry: nicheText,
       difficulty: "Easy",
       revenueModel: "Service packages",
@@ -50,7 +51,7 @@ function generateLocalIdeas({ skills, budget, industry, audience, context, count
     },
     {
       title: `${nicheText} Resource Hub`,
-      description: `A curated library of templates, guides, and tools for ${audienceText}. Your knowledge of ${skillText} gives the hub a useful point of view and makes it easier to maintain than a generic directory.${contextText}`,
+      description: `A curated library of templates, guides, and tools for ${audienceText}. Your knowledge of ${skillText} gives the hub a useful point of view and makes it easier to maintain than a generic directory.${contextText}${budgetText}`,
       industry: nicheText,
       difficulty: "Medium",
       revenueModel: "Membership or digital downloads",
@@ -59,7 +60,7 @@ function generateLocalIdeas({ skills, budget, industry, audience, context, count
     },
     {
       title: `${audienceText} Progress Club`,
-      description: `A lightweight accountability community where ${audienceText} make progress on goals related to ${nicheText}. Combine group sessions, practical challenges, and your ${skillText} expertise.${contextText}`,
+      description: `A lightweight accountability community where ${audienceText} make progress on goals related to ${nicheText}. Combine group sessions, practical challenges, and your ${skillText} expertise.${contextText}${budgetText}`,
       industry: "Community",
       difficulty: "Medium",
       revenueModel: "Monthly membership",
@@ -68,7 +69,7 @@ function generateLocalIdeas({ skills, budget, industry, audience, context, count
     },
     {
       title: `${nicheText} Matchmaking Service`,
-      description: `A trusted matching service connecting ${audienceText} with vetted specialists, products, or opportunities in ${nicheText}. Begin manually and use your ${skillText} to improve the recommendations.${contextText}`,
+      description: `A trusted matching service connecting ${audienceText} with vetted specialists, products, or opportunities in ${nicheText}. Begin manually and use your ${skillText} to improve the recommendations.${contextText}${budgetText}`,
       industry: nicheText,
       difficulty: "Hard",
       revenueModel: "Referral commission",
@@ -77,7 +78,7 @@ function generateLocalIdeas({ skills, budget, industry, audience, context, count
     },
     {
       title: `${nicheText} Field Kit`,
-      description: `A compact physical or digital kit that helps ${audienceText} complete a specific task in ${nicheText}. Keep the first version simple and use ${skillText} to make it clearer and more useful.${contextText}`,
+      description: `A compact physical or digital kit that helps ${audienceText} complete a specific task in ${nicheText}. Keep the first version simple and use ${skillText} to make it clearer and more useful.${contextText}${budgetText}`,
       industry: nicheText,
       difficulty: "Medium",
       revenueModel: "Product sales",
@@ -86,7 +87,10 @@ function generateLocalIdeas({ skills, budget, industry, audience, context, count
     },
   ];
 
-  return ideas.slice(0, count);
+  const normalizedBudget = String(budget || "").toLowerCase();
+  const isStarterBudget = !normalizedBudget || normalizedBudget.includes("under") || normalizedBudget.includes("1,000 – $10,000");
+  const ordered = isStarterBudget ? ideas : [...ideas].sort((a, b) => (a.difficulty === "Easy" ? 1 : 0) - (b.difficulty === "Easy" ? 1 : 0));
+  return ordered.slice(0, count);
 }
 
 // ─── MAIN GENERATE ───────────────────────────────────────────────────────────
