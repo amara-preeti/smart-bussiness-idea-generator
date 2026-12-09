@@ -1,3 +1,4 @@
+import re
 from dataclasses import dataclass
 
 
@@ -16,9 +17,14 @@ RANGES = (
 
 
 def normalize_budget(value: str) -> str:
-    return " ".join(value.lower().replace("$", "").replace(",", "").split())
+    """Normalize UI budget labels (currency symbols, dashes, plus signs) to canonical range text."""
+    cleaned = (value or "").lower().replace("$", "").replace(",", "")
+    cleaned = re.sub(r"\s*[\u2013\u2014-]\s*", " to ", cleaned)
+    cleaned = re.sub(r"\s*\+\s*", " plus ", cleaned)
+    return " ".join(cleaned.split())
 
 
 def budget_supports_easy_idea(value: str) -> bool:
+    """Return True when the budget is empty, under $1,000, or in the $1,000-$10,000 starter tier."""
     normalized = normalize_budget(value)
-    return not normalized or normalized.startswith("under") or "1000 to" in normalized
+    return not normalized or normalized.startswith("under") or normalized.startswith("1000 to")
