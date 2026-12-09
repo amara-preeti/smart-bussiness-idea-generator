@@ -2,6 +2,7 @@ import json
 import os
 import tempfile
 from dataclasses import asdict
+from collections.abc import Iterable
 from pathlib import Path
 
 from .models import BusinessIdea
@@ -89,3 +90,10 @@ class IdeaRepository:
         ideas.append(idea)
         self._write_ideas(ideas)
         return True
+
+    def find_many(self, titles: Iterable[str]) -> dict[str, BusinessIdea]:
+        """Return matching ideas keyed by title in a single repository read."""
+        wanted = set(titles)
+        if not wanted:
+            return {}
+        return {idea.title: idea for idea in self.list() if idea.title in wanted}
