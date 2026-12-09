@@ -69,14 +69,24 @@ function resolveSafePath(rootDir, rawUrl) {
   return { allowed: true, badRequest: false, filePath: resolvedTarget };
 }
 
+const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "no-referrer",
+  "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'",
+};
+
 function serveStatic(res, filePath) {
   fs.readFile(filePath, (err, data) => {
     if (err) {
-      res.writeHead(404);
+      res.writeHead(404, { ...SECURITY_HEADERS, "Content-Type": "text/plain; charset=utf-8" });
       res.end("Not found");
       return;
     }
-    res.writeHead(200, { "Content-Type": MIME[path.extname(filePath)] || "text/plain" });
+    res.writeHead(200, {
+      ...SECURITY_HEADERS,
+      "Content-Type": MIME[path.extname(filePath)] || "text/plain; charset=utf-8",
+    });
     res.end(data);
   });
 }
@@ -86,12 +96,12 @@ function handleRequest(rootDir = __dirname) {
     const rawUrl = req.url || "/";
     const { allowed, badRequest, filePath } = resolveSafePath(rootDir, rawUrl);
     if (badRequest) {
-      res.writeHead(400, { "Content-Type": "text/plain" });
+      res.writeHead(400, { ...SECURITY_HEADERS, "Content-Type": "text/plain; charset=utf-8" });
       res.end("Bad Request");
       return;
     }
     if (!allowed || !filePath) {
-      res.writeHead(403, { "Content-Type": "text/plain" });
+      res.writeHead(403, { ...SECURITY_HEADERS, "Content-Type": "text/plain; charset=utf-8" });
       res.end("Forbidden");
       return;
     }
@@ -110,6 +120,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  SECURITY_HEADERS,
   createAppServer,
   handleRequest,
   resolveSafePath,
