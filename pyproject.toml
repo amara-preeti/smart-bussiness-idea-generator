@@ -11,6 +11,8 @@ dependencies = []
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-ra --strict-markers"
 
 [tool.coverage.run]
 branch = true
+source = ["python_app"]
