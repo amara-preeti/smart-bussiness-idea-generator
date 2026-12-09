@@ -607,3 +607,52 @@ textarea:focus-visible {
     opacity: 1 !important;
   }
 }
+
+/* ===== HISTORY CONTROLS, PRESETS & TOAST ===== */
+.history-tools select {
+  min-height: 42px;
+  padding: 0.6rem 0.85rem;
+  border-radius: 6px;
+}
+
+.form-actions-secondary {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.idea-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.toast-banner {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid rgba(96, 165, 250, 0.5);
+  border-radius: 10px;
+  padding: 12px 18px;
+  z-index: 300;
+}
+
+@media (max-width: 640px) {
+  .history-tools {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
