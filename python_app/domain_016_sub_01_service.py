@@ -1,4 +1,5 @@
 from typing import List, Dict, Any
+from .domain_base import serialize_entity, summarize_repository
 from .domain_016_sub_01_models import Domain016Sub01Entity
 from .domain_016_sub_01_repository import Domain016Sub01Repository
 
@@ -48,12 +49,7 @@ class Domain016Sub01Service:
         return False
         
     def get_summary_stats(self) -> Dict[str, Any]:
-        all_items = self.repo.get_all()
-        return {
-            "total": len(all_items),
-            "active": self.repo.count_active(),
-            "inactive": len(all_items) - self.repo.count_active()
-        }
+        return summarize_repository(self.repo)
         
     def export_data(self) -> List[Dict[str, Any]]:
-        return [item.to_dict() for item in self.repo.get_all()]
+        return [serialize_entity(item) for item in self.repo.get_all()]
