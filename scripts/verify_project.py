@@ -1,6 +1,9 @@
+import argparse
+import json
 import os
 import re
 import subprocess
+import sys
 
 
 def get_files_and_loc(src_dirs):
@@ -80,22 +83,45 @@ def check_credentials(base_dir="."):
     return found
 
 
-def main():
-    src_dirs = ["python_app", "src", "dist"]
+def evaluate(base_dir="."):
+    src_dirs = [os.path.join(base_dir, d) for d in ("python_app", "src", "dist")]
+    test_dirs = [os.path.join(base_dir, d) for d in ("tests", "src")]
     num_files, loc = get_files_and_loc(src_dirs)
-    num_test_files = get_test_files(["tests", "src"])
+    num_test_files = get_test_files(test_dirs)
     commits = get_git_commits()
-    leaks = check_credentials(".")
+    leaks = check_credentials(base_dir)
+    return {
+        "production_loc": loc,
+        "production_files": num_files,
+        "git_commits": commits,
+        "test_files": num_test_files,
+        "credential_leaks": leaks,
+    }
 
-    print("========================================")
-    print("PROJECT EVALUATION")
-    print(f"Production LOC: {loc}")
-    print(f"Production files: {num_files}")
-    print(f"Git commits: {commits}")
-    print(f"Test specification files: {num_test_files}")
-    print(f"Credential leaks found: {leaks}")
-    print("========================================")
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Evaluate IdeaForge repository health metrics")
+    parser.add_argument("--json", action="store_true", help="Print metrics as JSON")
+    parser.add_argument("--strict", action="store_true", help="Exit non-zero if credential leaks are found")
+    args = parser.parse_args(argv)
+
+    report = evaluate(".")
+    if args.json:
+        print(json.dumps(report, indent=2))
+    else:
+        print("========================================")
+        print("PROJECT EVALUATION")
+        print(f"Production LOC: {report['production_loc']}")
+        print(f"Production files: {report['production_files']}")
+        print(f"Git commits: {report['git_commits']}")
+        print(f"Test specification files: {report['test_files']}")
+        print(f"Credential leaks found: {report['credential_leaks']}")
+        print("========================================")
+
+    if args.strict and report["credential_leaks"] > 0:
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
