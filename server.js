@@ -10,7 +10,15 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || "127.0.0.1";
 
 // ── Static file helper ───────────────────────────────────────────────────────
-const MIME = { ".html": "text/html", ".css": "text/css", ".js": "application/javascript" };
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".ico": "image/x-icon",
+  ".map": "application/json; charset=utf-8",
+};
 const RESTRICTED_PREFIXES = ["scripts", "python_app", "tests", "docs", "src", "node_modules"];
 const RESTRICTED_FILES = new Set([
   "package.json",
@@ -131,6 +139,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  MIME,
   SECURITY_HEADERS,
   createAppServer,
   handleRequest,
