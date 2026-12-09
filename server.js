@@ -39,11 +39,20 @@ function isRestrictedPath(relativePath) {
 }
 
 function resolveSafePath(rootDir, rawUrl) {
-  const urlPath = rawUrl === "/" ? "/index.html" : String(rawUrl || "/index.html");
+  const rawString = String(rawUrl || "/");
+  const pathOnly = rawString.split("?")[0].split("#")[0] || "/";
+  let decodedPath;
+  try {
+    decodedPath = decodeURIComponent(pathOnly);
+  } catch {
+    return { allowed: false, badRequest: true, filePath: null };
+  }
+
+  const urlPath = decodedPath === "/" ? "/index.html" : decodedPath;
   const normalizedRequest = urlPath.replace(/\\/g, "/");
   const rawSegments = normalizedRequest.split("/").filter(Boolean);
-  if (rawSegments.some((segment) => segment === ".." || segment.toLowerCase().includes("%2e%2e"))) {
-    return { allowed: false, filePath: null };
+  if (rawSegments.some((segment) => segment === "..")) {
+    return { allowed: false, badRequest: false, filePath: null };
   }
 
   const cleanRelative = path.posix.normalize(normalizedRequest).replace(/^\/+/, "");
@@ -52,12 +61,12 @@ function resolveSafePath(rootDir, rawUrl) {
   const relative = path.relative(resolvedRoot, resolvedTarget);
 
   if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) {
-    return { allowed: false, filePath: null };
+    return { allowed: false, badRequest: false, filePath: null };
   }
   if (isRestrictedPath(relative)) {
-    return { allowed: false, filePath: null };
+    return { allowed: false, badRequest: false, filePath: null };
   }
-  return { allowed: true, filePath: resolvedTarget };
+  return { allowed: true, badRequest: false, filePath: resolvedTarget };
 }
 
 function serveStatic(res, filePath) {
@@ -75,7 +84,12 @@ function serveStatic(res, filePath) {
 function handleRequest(rootDir = __dirname) {
   return (req, res) => {
     const rawUrl = req.url || "/";
-    const { allowed, filePath } = resolveSafePath(rootDir, rawUrl);
+    const { allowed, badRequest, filePath } = resolveSafePath(rootDir, rawUrl);
+    if (badRequest) {
+      res.writeHead(400, { "Content-Type": "text/plain" });
+      res.end("Bad Request");
+      return;
+    }
     if (!allowed || !filePath) {
       res.writeHead(403, { "Content-Type": "text/plain" });
       res.end("Forbidden");
